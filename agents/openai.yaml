@@ -1,0 +1,4 @@
+interface:
+  display_name: "Personal Project Development"
+  short_description: "Plan and execute a personal project with traceable docs and checks"
+  default_prompt: "Use the personal project workflow for this task and create change, test, acceptance, and documentation records when needed."
