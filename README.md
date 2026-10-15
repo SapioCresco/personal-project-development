@@ -2,6 +2,8 @@
 
 这是一个用于个人项目 0-1 开发、长期迭代、测试验收、发布和文档治理的 Skill。
 
+当前版本：1.0.0　最近更新：2026-10-16
+
 ## 第一次使用
 
 请先阅读：
@@ -32,21 +34,7 @@
 
 ## 目录含义
 
-| 目录 | 中文含义 |
-|---|---|
-| `agents` | Codex 的界面元数据；TRAE/CodeBuddy 通常可忽略 |
-| `references` | Skill 执行时按需阅读的参考流程 |
-| `assets` | Skill 使用的资源文件 |
-| `assets/templates` | 可复制到项目中的中文模板 |
-
-项目中的方案目录推荐使用：
-
-```text
-docs/plans/active/     # 进行中的方案
-docs/plans/archive/    # 已完成、暂停或废弃的方案
-```
-
-这里的 `plans` 表示文件类型，`active` 和 `archive` 表示生命周期状态。
+Skill 自身的目录划分与各目录用途、项目推荐的目录结构，以及 `plans`/`active`/`archive` 的区分，均见 `目录导航.md`。
 
 ## AI 记忆库与单步骤开发
 

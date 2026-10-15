@@ -1,126 +1,127 @@
 ---
 name: personal-project-development
+version: 1.0.0
 description: Create and maintain a personal project's requirements, architecture, stepwise implementation plans, tests, acceptance records, release notes, operations docs, and optional AI context. Use when a user asks to start a project, plan or execute a feature, organize development workflow, audit project documentation, or prepare a release; do not use for ordinary coding tasks that do not need project-process guidance.
 ---
 
-# Personal Project Development
+# 个人项目开发流程
 
-Use this skill to turn an individual project's development work into a traceable, reversible workflow. The project remains the source of truth; this skill supplies the process and reusable documents.
+用本 Skill 把个人项目的开发工作变成可追踪、可回滚的流程。项目本身始终是唯一真相源，本 Skill 只提供流程与可复用文档。
 
-## First-use onboarding
+## 首次使用引导
 
-If the user is new to the skill, asks what the folders mean, or requests an initial setup:
+如果用户是第一次使用本 Skill、询问各文件夹的含义，或要求做初始设置：
 
-1. Start with the package README, directory map, and daily-use quick reference.
-2. Explain the folder mapping and common prompt patterns in the user's language before asking them to choose a template.
-3. Clarify that `plans` is the document type, while `active` and `archive` are lifecycle states.
-4. Show the smallest next step and avoid changing project files during orientation unless the user asks for initialization.
+1. 从包内 `README.md`、`目录导航.md` 和 `日常使用速查.md` 开始。
+2. 先用用户的语言解释目录映射和常用提问模式，再让对方选择模板。
+3. 说明 `plans` 是文档类型，`active` 和 `archive` 是生命周期状态。
+4. 只展示最小的下一步；除用户明确要求初始化外，引导阶段不修改项目文件。
 
-Keep tool-facing directory names stable and readable documentation localized in README files. Prefer `docs/plans/active` and `docs/plans/archive` for project change plans.
+面向工具的目录名保持稳定，面向人的说明放在各 README 文件中。项目变更方案统一放在 `docs/plans/active` 和 `docs/plans/archive`。
 
-If the project will be developed with AI over multiple sessions, ask whether an optional `memory-bank/` context layer is useful. Read the memory-bank guide in `assets/templates/` before creating it. `docs/` and `records/` remain the formal source of truth; `memory-bank/` stores summaries, the current plan, progress indexes, and links. Do not create independent copies of the same facts.
+如果项目要跨多个会话用 AI 开发，询问是否需要可选的 `memory-bank/` 上下文层。创建前先阅读 `assets/templates/` 中的记忆库说明。`docs/` 与 `records/` 始终是正式唯一真相源；`memory-bank/` 只保存摘要、当前计划、进度索引和链接。不要为同一事实建立第二份独立副本。
 
-## Personal-project scope
+## 个人项目边界
 
-- Do not introduce team-management fields such as project owner, collaboration roles, or staffing assignments.
-- Keep decisions, tests, acceptance evidence, rollback notes, and document updates explicit.
-- Preserve the user's existing changes and project conventions. Do not overwrite an existing document without checking it first.
-- Do not perform production writes, destructive data operations, deployments, releases, or version changes without explicit authorization for that action.
+- 不引入项目负责人、协作角色、人员配置等团队管理字段。
+- 决策、测试、验收证据、回滚说明和文档更新必须显式记录。
+- 保留用户已有的改动和项目约定；覆盖已有文档前先检查其内容。
+- 生产环境写入、破坏性数据操作、部署、发布或版本变更，必须获得针对该动作的明确授权。
 
-## Select the operating mode
+## 选择工作模式
 
-1. **Initialize a project**: inspect the project root, read the asset README and initialization checklist, then create only the documents the project needs.
-2. **Plan or implement a feature/fix**: read the change-plan template; also read the requirements, architecture, contract, acceptance, or operations template when the change touches that area.
-3. **Make a technical decision**: read the ADR template and record alternatives, rationale, impact, and revisit conditions.
-4. **Review project documentation**: read the SSOT/document-management template and check for duplicated, stale, missing, or conflicting sources of truth.
-5. **Prepare acceptance or release**: read the acceptance/release template, plus the operations and progress/changelog templates when relevant.
-6. **Initialize or review AI context**: read the memory-bank guide and inspect `memory-bank/` only when the user requests it or the project clearly uses an AI context layer.
-7. **Create or execute an implementation plan**: read the implementation-plan template. Keep the plan code-free and give every step a verification method, completion condition, and stop condition.
+1. **初始化项目**：检查项目根目录，阅读资源说明和初始化检查清单，只创建项目真正需要的文档。
+2. **规划或实施功能/修复**：阅读功能变更方案模板；当改动涉及需求、架构、契约、验收或运维时，同时阅读对应模板。
+3. **做技术决策**：阅读 ADR 模板，记录备选方案、理由、影响和复审条件。
+4. **审查项目文档**：阅读 SSOT／文档管理模板，检查重复、过期、缺失或相互冲突的唯一真相源。
+5. **准备验收或发布**：阅读验收与发布模板，必要时同时阅读运维和进度／变更日志模板。
+6. **初始化或审查 AI 上下文**：只有在用户要求，或项目明显使用 AI 上下文层时，才阅读记忆库说明并检查 `memory-bank/`。
+7. **创建或执行实施计划**：阅读实施计划模板。计划不含实现代码，每一步都要有验证方式、完成标准和停止条件。
 
-Read only the assets relevant to the current mode. The complete reusable templates are in `assets/templates/`; do not load every template by default.
+只读取当前模式相关的资源。完整模板位于 `assets/templates/`，不要默认加载全部模板。
 
-## Context preflight
+## 上下文预检
 
-Before changing code, select the smallest context set that is sufficient for the risk:
+改动代码前，选择与风险相匹配的最小上下文：
 
-- low-risk documentation or local edits: project rules and directly related documents;
-- ordinary feature work: requirements, architecture, current plan, progress, and the relevant change plan;
-- architecture, database, public contract, production-data, release, or irreversible work: the complete relevant memory-bank and formal documents, including rollback and acceptance records.
+- 低风险文档或局部改动：项目规则和直接相关的文档；
+- 普通功能开发：需求、架构、当前计划、进度和相关变更方案；
+- 架构、数据库、公共契约、生产数据、发布或不可逆改动：完整的相关记忆库与正式文档，包括回滚和验收记录。
 
-If no `memory-bank/` exists, use the corresponding `docs/` and `records/` documents. Do not claim that a missing context document was read. If the plan or acceptance criteria are ambiguous, list the blocking questions and pause before implementation.
+如果没有 `memory-bank/`，改用对应的 `docs/` 和 `records/` 文档。不要声称读过并不存在的上下文文档。如果计划或验收标准存在歧义，先列出阻塞性疑问，暂停实施。
 
-Use the following document hierarchy when both plans exist:
+两种计划同时存在时，按以下层级处理：
 
-- `CHG-*.md` is the formal change plan. It owns scope, impact, authorization, risk, acceptance, and rollback.
-- `implementation-plan.md` is an execution breakdown for already approved CHG batches. It must reference its CHG and batch and must not bypass approval.
-- `records/progress.md` owns the project-level progress summary. Any memory-bank progress file is only a synchronized AI summary.
+- `CHG-*.md` 是正式变更方案，负责范围、影响、授权、风险、验收和回滚。
+- `implementation-plan.md` 是已批准 CHG 批次的执行拆解，必须回指其 CHG 和批次，不得绕过审批。
+- `records/progress.md` 负责项目级进度摘要；任何记忆库进度文件都只是同步的 AI 摘要。
 
-## Standard workflow
+## 标准工作流
 
-Follow the smallest workflow that fits the risk:
+按与风险匹配的最小流程执行：
 
 ```text
-baseline -> goals/non-goals -> impact map -> plan/decision
--> clarification gate -> explicit authorization -> one step or batch
--> step verification -> user confirmation when required
--> progress/architecture sync -> full verification -> acceptance
--> stable checkpoint
+基线 → 目标/非目标 → 影响面 → 方案/决策
+→ 澄清门禁 → 明确授权 → 单步或批次
+→ 步骤验证 → 必要时用户确认
+→ 同步进度/架构 → 全量验证 → 验收
+→ 稳定检查点
 ```
 
-For low-risk documentation or local code changes, omit unnecessary gates. For data, public API, security, shared infrastructure, or release changes, retain the full chain.
+低风险文档或局部代码改动可省略不必要的门禁；数据、公共 API、安全、共享基础设施或发布改动必须保留完整链条。
 
-## Step gate for AI-assisted implementation
+## AI 辅助实施的步骤门禁
 
-When an implementation plan is in use:
+使用实施计划时：
 
-1. Execute only the current step or explicitly approved batch.
-2. Do not begin the next step when the current verification failed, was blocked, or has not been confirmed where user confirmation is required.
-3. Report `passed`, `failed`, `skipped`, and `environment-failed` separately.
-4. After a completed step, update the project progress record. Update architecture, contracts, operations, or acceptance documents when their content changed.
-5. Create a commit or other recoverable stable checkpoint after a meaningful step when the project uses version control. If no checkpoint is created, state why.
+1. 只执行当前步骤或已明确批准的批次。
+2. 当前步骤验证失败、被阻塞，或需要用户确认而尚未确认时，不进入下一步。
+3. 分别汇报 `passed`、`failed`、`skipped` 和 `environment-failed`。
+4. 步骤完成后更新项目进度记录；架构、契约、运维或验收文档内容变化时一并更新。
+5. 项目使用版本控制时，在完成一个有意义的步骤后建立 commit 或其他可恢复的稳定检查点；未建立时说明原因。
 
-The user may ask for a larger batch, but the skill should still keep boundaries, verification, and stop conditions explicit. A fresh chat or context reset is optional: recommend it when the context is stale or confused, not after every step.
+用户可以要求更大的批次，但本 Skill 仍须保持边界、验证和停止条件明确。是否开启新会话或重置上下文是可选项：在上下文陈旧或混乱时建议，而不是每步之后都建议。
 
-Use an explicit execution mode when an implementation plan is present:
+存在实施计划时，使用明确的执行模式：
 
-- step-confirmation: pause after each step and wait for confirmation;
-- batch-execution: execute multiple pre-approved low-risk steps in one batch, then verify and pause.
+- 逐步确认：每步完成后暂停并等待确认；
+- 批次执行：一次执行多个已批准的低风险步骤，然后验证并暂停。
 
-L3/L4 work, external writes, production data, releases, and irreversible operations default to step-confirmation. Low-risk L1/L2 work may use batch-execution when the scope and checks are already approved.
+L3/L4 工作、外部写入、生产数据、发布和不可逆操作默认使用逐步确认；范围和检查均已批准的低风险 L1/L2 工作可以使用批次执行。
 
-Tool-specific commands such as `/init`, `/clear`, `/new`, Ask, or Plan are not universal requirements. Use the equivalent capability offered by the current client.
+`/init`、`/clear`、`/new`、Ask、Plan 等是具体工具的命令，不是通用要求。使用当前客户端提供的等价能力即可。
 
-## Required quality of a change plan
+## 变更方案的质量要求
 
-A meaningful change plan should contain:
+一份有意义的变更方案应包含：
 
-- background and evidence;
-- goals and non-goals;
-- current implementation and affected consumers;
-- design and boundary/error semantics;
-- implementation batches;
-- targeted and full regression plan;
-- acceptance criteria written as precondition + action + expected result + evidence;
-- risk, backup, and rollback;
-- documents that must be synchronized;
-- actual results, deviations, commit/tag, and remaining work after implementation.
+- 背景与证据；
+- 目标与非目标；
+- 当前实现与受影响的使用方；
+- 设计与边界／错误语义；
+- 实施批次；
+- 定向测试与全量回归计划；
+- 写成「前置条件 + 操作 + 预期结果 + 证据」的验收标准；
+- 风险、备份与回滚；
+- 必须同步的文档；
+- 实施后的实际结果、偏差、commit/tag 和遗留工作。
 
-## Single sources of truth
+## 唯一真相源
 
-- requirements: project goals, scope, and business rules;
-- architecture: current modules, data flow, and system boundaries;
-- ADR: why an important decision was made;
-- contracts: API, data, event, and UI agreements;
-- progress: current state and milestone evidence;
-- changelog: user-facing version history;
-- acceptance: what counts as complete;
-- operations: how to run, observe, troubleshoot, and recover.
-- memory-bank: optional AI context; it contains summaries, the current implementation plan, progress indexes, and links. Formal requirements, architecture, contracts, acceptance, operations, and progress remain in `docs/` and `records/`.
+- 需求：项目目标、范围与业务规则；
+- 架构：当前模块、数据流与系统边界；
+- ADR：重要决策为什么这样定；
+- 契约：API、数据、事件与 UI 约定；
+- 进度：当前状态与里程碑证据；
+- 变更日志：面向使用者的版本历史；
+- 验收：什么算完成；
+- 运维：如何运行、观测、排障与恢复；
+- 记忆库：可选的 AI 上下文，保存摘要、当前实施计划、进度索引和链接；正式的需求、架构、契约、验收、运维和进度仍以 `docs/` 与 `records/` 为准。
 
-When behavior changes, update the owning source of truth and link to it elsewhere instead of copying long descriptions into multiple documents.
+行为变化时，更新拥有该内容的唯一真相源，其他位置只做链接，不要把长段描述复制到多份文档。
 
-## Verification and reporting
+## 验证与汇报
 
-Separate `passed`, `failed`, `skipped`, and environment failures. Never report a feature as complete solely because code was edited. If verification is blocked, state the exact blocker, the evidence already collected, and the smallest next action.
+区分 `passed`、`failed`、`skipped` 和环境失败。绝不能仅因为代码被改动就报告功能已完成。验证被阻塞时，说明确切的阻塞原因、已收集的证据和最小的下一步动作。
 
-When creating or editing project artifacts, use the normal file-editing workflow and keep generated evidence inside the project or its explicitly requested output directory. Do not modify unrelated projects or external workspaces.
+创建或修改项目产物时，使用常规的文件编辑流程，把产生的证据保留在项目内或其明确要求的输出目录中。不要修改无关项目或外部工作区。

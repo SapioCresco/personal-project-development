@@ -20,5 +20,5 @@ assets/templates/12_记忆库使用说明.md
 assets/templates/13_记忆库入口模板.md
 ```
 
-前两者规定如何拆分和验证单个实施步骤、如何规划可选的 `memory-bank/`；后者可直接复制成项目的 `memory-bank/README.md`，用于声明唯一真相源和 AI 使用规则。
+这三个模板的用途见 `assets/templates/README.md` 的文件对应关系表。
 
