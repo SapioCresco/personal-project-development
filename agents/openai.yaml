@@ -1,4 +1,4 @@
 interface:
   display_name: "Personal Project Development"
-  short_description: "Plan and execute a personal project with traceable docs and checks"
-  default_prompt: "Use the personal project workflow for this task and create change, test, acceptance, and documentation records when needed."
+  short_description: "Plan, review, and execute a personal project with traceable docs and checks"
+  default_prompt: "Use the personal project workflow. First decide the mode: compose a change plan (CHG), review a plan read-only, execute an approved batch, or close out docs. Ask for explicit confirmation before writing production data, releasing, or performing any irreversible operation."
