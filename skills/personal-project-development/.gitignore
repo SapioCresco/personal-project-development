@@ -1,0 +1,12 @@
+# Python 编译产物
+__pycache__/
+*.py[cod]
+
+# 编辑器 / 系统
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# 临时验证产物（脚本自测用的样例目录）
+.tmp_*/
