@@ -21,6 +21,7 @@
 - 实施计划的分步小节（验证方式 / 完成标准 / 停止条件）缺失只提示：格式允许因地制宜，
   真实项目常用「批次 + 表格」结构。缺失「CHG 回指」才是硬错误。
 - 归档方案（`docs/plans/archive/`）是历史记录，只校验编号唯一性与文件名格式，不做内容追溯检查。
+- 未启用 `memory-bank/` 时，实施计划按模板 11 顶部声明落地为 `docs/plans/active/IMP-*.md`，执行与记忆库实施计划相同的检查（CHG 回指为硬错误，分步小节结构仅提示）。
 - `docs/domain-rules.md` 这类条件性文档缺失只提示，不告警。
 - 短语重复扫描默认关闭：真实项目中「唯一真相源」等词会合法地出现在多份文档里，噪声偏高。
 - 允许误报。它是提醒工具，不替代人工核对，也不构成门禁本身。
@@ -213,6 +214,10 @@ def check_change_plans(root: Path, res: Result) -> tuple[int, int]:
 
 def check_impl_plan(root: Path, res: Result) -> None:
     candidates = list(root.glob("memory-bank/implementation-plan.md"))
+    # 未启用记忆库时，实施计划按模板 11 顶部声明落地为 docs/plans/active/IMP-*.md
+    plans_active = root / "docs" / "plans" / "active"
+    if plans_active.is_dir():
+        candidates += list(plans_active.glob("IMP-*.md"))
     candidates += list(root.glob("**/implementation-plan.md"))
     seen: set[Path] = set()
     for path in candidates:
@@ -223,7 +228,7 @@ def check_impl_plan(root: Path, res: Result) -> None:
         text = read_text(path)
         if "CHG-" not in text:
             res.error("实施计划未回指任何 CHG 变更方案，或未登记当前无进行中计划", rel)
-        if "memory-bank" in rel:
+        if "memory-bank" in rel or "/plans/active/" in rel:
             # 实施计划允许因地制宜：真实项目常用"批次 + 表格"而非模板 11 的分步小节，
             # 因此这里只提示、不告警。
             missing = [

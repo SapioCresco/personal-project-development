@@ -1,6 +1,6 @@
 ---
 name: personal-project-development
-version: 1.2.0
+version: 1.2.1
 description: Create and maintain a personal project's requirements, architecture, stepwise implementation plans, tests, acceptance records, release notes, operations docs, and optional AI context. Use when a user asks to start a project, plan or execute a feature, organize development workflow, audit project documentation, or prepare a release; do not use for ordinary coding tasks that do not need project-process guidance.
 ---
 
@@ -58,7 +58,7 @@ description: Create and maintain a personal project's requirements, architecture
 两种计划同时存在时，按以下层级处理：
 
 - `CHG-*.md` 是正式变更方案，负责范围、影响、授权、风险、验收和回滚。
-- `implementation-plan.md` 是已批准 CHG 批次的执行拆解，必须回指其 CHG 和批次，不得绕过审批。
+- `IMP` 实施计划是已批准 CHG 批次的执行拆解，必须回指其 CHG 和批次，不得绕过审批；落地位置见 `11_实施计划模板.md` 顶部声明。
 - `records/progress.md` 负责项目级进度摘要；任何记忆库进度文件都只是同步的 AI 摘要。
 
 ## 标准工作流

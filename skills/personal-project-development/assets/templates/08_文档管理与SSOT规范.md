@@ -12,6 +12,7 @@
 | 决策 | `docs/decisions/` | 为什么这样选 | 长期保留 |
 | 契约 | `docs/contracts/` | API、数据、事件、UI | 变更同步 |
 | 方案 | `docs/plans/` | 单项功能实施 | 完成后归档 |
+| 实施计划 | `memory-bank/implementation-plan.md`；未启用记忆库时 `docs/plans/active/IMP-*.md` | 已批准 CHG 批次的执行拆解 | 滚动更新（记忆库）／随关联 CHG 归档 |
 | 验收 | `docs/acceptance.md` | 用户和真实环境验证 | 持续更新 |
 | 运维 | `docs/operations.md` | 运行和故障处理 | 随行为更新 |
 | 进度 | `records/progress.md` | 当前状态和里程碑 | 追加/收敛 |
@@ -31,7 +32,7 @@
 - 验收清单回答“什么条件算完成”。
 - 进度文档回答“当前做到哪里”。
 - CHANGELOG 回答“版本发生过什么变化”。
-- `memory-bank/implementation-plan.md` 回答“AI 当前按什么小步骤实施”，但必须回指已批准的 CHG。
+- 实施计划（`memory-bank/implementation-plan.md`，或未启用记忆库时 `docs/plans/active/IMP-*.md`）回答“AI 当前按什么小步骤实施”，但必须回指已批准的 CHG。
 - `memory-bank/progress.md` 回答“AI 已完成哪些步骤、下一步是什么”，详细项目进度仍以 `records/progress.md` 为准。
 
 ## 3. 同步触发规则
@@ -95,6 +96,7 @@
 | 文档分类、生命周期、同步触发、防膨胀 | 本文件 | 一行引用 |
 | `memory-bank/` 与正式文档的权威关系 | `PROJECT_RULES.md` §2（本文件 §7 只解释使用方法） | 一行引用 |
 | CHG 与 IMP 的关系及其优先级 | `05_功能变更方案模板.md` 前言 | 一行引用 |
+| 实施计划（IMP）的落地位置与文件命名 | `11_实施计划模板.md` 顶部声明 | 引用 |
 | 业务口径、单位、时间基准与不变量 | `docs/domain-rules.md`（由 `14_业务口径与不变量模板.md` 落地） | 引用口径名称，不复制数值 |
 | 进度与变更日志的结构 | `09_进度与变更日志模板.md` | 引用 |
 | 实现计划的步骤结构 | `11_实施计划模板.md` | 引用 |

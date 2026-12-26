@@ -1,6 +1,6 @@
 {
   "name": "personal-project-development",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Create and maintain a personal project's requirements, architecture, stepwise implementation plans, tests, acceptance records, release notes, operations docs, and optional AI context.",
   "author": { "name": "local" },
   "skills": "./skills"
