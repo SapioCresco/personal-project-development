@@ -2,7 +2,8 @@
 """文档结构检查脚本（可选）
 
 用途：在项目根目录执行，检查这套流程要求的关键文档是否存在、变更方案字段是否完整、
-实施计划是否回指变更方案、进行中的方案是否长期未归档，以及规则文本是否被多处置顶。
+实施计划是否回指变更方案、进行中的方案是否长期未归档、流程状态与方案状态是否一致，
+以及规则文本是否被多处置顶。
 
 用法：
 
@@ -25,6 +26,8 @@
 - `docs/domain-rules.md` 这类条件性文档缺失只提示，不告警。
 - 短语重复扫描默认关闭：真实项目中「唯一真相源」等词会合法地出现在多份文档里，噪声偏高。
 - 允许误报。它是提醒工具，不替代人工核对，也不构成门禁本身。
+- 流程状态与方案状态不一致、模板版本落后只给提示（warning / info），不阻断旧项目。
+- 模板版本检查依赖脚本自身版本：只有项目更新了脚本，或从新版 Skill 运行本脚本时才有效。
 
 实测参考（真实项目 已脱敏项目，完整档）：error 0；修正按字面判定的误报后，
 告警仅剩「进度文档缺少当前阶段字段」1 条（迁移提示）。
@@ -78,9 +81,27 @@ CHG_NEEDED_SECTIONS = [
 DUPLICATE_PHRASES = ["唯一真相源", "只能拆解", "以正式文档为准"]
 
 # 「当前阶段」的合法取值（定义处：09_进度与变更日志模板.md §A）
-STAGES = ["空闲", "编制中", "待评审", "待授权", "实施中", "待收口", "已归档", "已暂停"]
+STAGES = ["空闲", "编制中", "待评审", "待授权", "实施中", "待验收", "待收口", "已归档", "已暂停"]
 # 处于这些阶段时，必须登记「当前方案」
-STAGES_NEEDING_PLAN = {"编制中", "待评审", "待授权", "实施中", "待收口"}
+STAGES_NEEDING_PLAN = {"编制中", "待评审", "待授权", "实施中", "待验收", "待收口"}
+
+# CHG / IMP 头部的合法状态（定义处：09_进度与变更日志模板.md §C）
+PLAN_STATES = ["草案", "待批准", "实施中", "待验收", "待收口", "已完成", "已暂停", "已废弃"]
+
+# 流程阶段 → 允许的方案/实施计划状态（定义处：SKILL.md「阶段判定与推进」）
+STAGE_TO_PLAN_STATES = {
+    "编制中": {"草案"},
+    "待评审": {"草案"},
+    "待授权": {"待批准"},
+    "实施中": {"实施中"},
+    "待验收": {"待验收"},
+    "待收口": {"待收口"},
+    "已归档": {"已完成", "已废弃"},
+    "已暂停": {"已暂停"},
+}
+
+# 当前 Skill 的模板版本；项目 progress.md 的「流程模板版本」落后时提示
+TEMPLATE_VERSION = "1.3.0"
 
 SECRET_PATTERN = re.compile(
     r'(?i)\b(api[_-]?key|secret|password|passwd|token)\b\s*[:=]\s*["\']?[A-Za-z0-9_\-]{12,}'
@@ -152,6 +173,27 @@ def parse_chg_date(name: str) -> date | None:
         return None
 
 
+def find_plan_files(root: Path) -> list[Path]:
+    """返回当前生效的 CHG 与 IMP 文件：active 方案 + 记忆库实施计划。"""
+    paths: list[Path] = []
+    active_dir = root / "docs" / "plans" / "active"
+    if active_dir.is_dir():
+        paths += sorted(active_dir.glob("CHG-*.md"))
+        paths += sorted(active_dir.glob("IMP-*.md"))
+    mb_plan = root / "memory-bank" / "implementation-plan.md"
+    if mb_plan.is_file():
+        paths.append(mb_plan)
+    return paths
+
+
+def parse_plan_state(text: str) -> str | None:
+    """读取方案/实施计划头部的「状态」字段。"""
+    m = re.search(r"^\s*状态\s*[:：]\s*([^\s|，,。]*)", text, re.MULTILINE)
+    if not m:
+        m = re.search(r"^\s*当前状态\s*[:：]\s*([^\s|，,。]*)", text, re.MULTILINE)
+    return m.group(1) if m else None
+
+
 def check_change_plans(root: Path, res: Result) -> tuple[int, int]:
     active_dir = root / "docs" / "plans" / "active"
     archive_dir = root / "docs" / "plans" / "archive"
@@ -182,6 +224,13 @@ def check_change_plans(root: Path, res: Result) -> tuple[int, int]:
                 if not m:
                     res.warn(
                         "风险等级未填写 L1–L4（定义见 PROJECT_RULES.md §4.1）", rel
+                    )
+
+                state = parse_plan_state(text)
+                if state and state not in PLAN_STATES:
+                    res.warn(
+                        f"方案头部状态「{state}」不在合法取值内（{' / '.join(PLAN_STATES)}）",
+                        rel,
                     )
 
                 for keywords, required in CHG_NEEDED_SECTIONS:
@@ -283,6 +332,74 @@ def check_progress_state(root: Path, res: Result) -> None:
                     f"确认是否应更新阶段或归档方案",
                     rel,
                 )
+
+    check_stage_matches_plans(root, stage, current, res, rel)
+    check_template_version(text, res, rel)
+
+
+def check_stage_matches_plans(
+    root: Path, stage: str, current: str, res: Result, progress_rel: str
+) -> None:
+    """流程阶段与当前 CHG/IMP 的头部状态应落在映射表内。"""
+    allowed = STAGE_TO_PLAN_STATES.get(stage)
+    if not allowed:
+        return
+    targets: list[Path] = []
+    if current.startswith("CHG-"):
+        active_dir = root / "docs" / "plans" / "active"
+        if active_dir.is_dir():
+            targets += [
+                p for p in sorted(active_dir.glob("CHG-*.md")) if p.name.startswith(current)
+            ]
+    if stage in {"编制中", "待评审", "待授权", "实施中", "待验收", "待收口"}:
+        for path in find_plan_files(root):
+            if not path.name.startswith("IMP-"):
+                continue
+            if current.startswith("CHG-") and current not in read_text(path):
+                continue
+            targets.append(path)
+    for path in targets:
+        state = parse_plan_state(read_text(path))
+        if not state:
+            continue
+        rel = path.relative_to(root).as_posix()
+        if state not in allowed:
+            res.warn(
+                f"流程阶段「{stage}」与 {rel} 的头部状态「{state}」不一致"
+                f"（应为 {' / '.join(sorted(allowed))}；映射见 SKILL.md「阶段判定与推进」）",
+                progress_rel,
+            )
+
+
+def check_template_version(text: str, res: Result, rel: str) -> None:
+    """项目 progress.md 的「流程模板版本」落后或缺失时提示。"""
+    m = re.search(r"流程模板版本\s*[:：]\s*([0-9]+(?:\.[0-9]+){1,2})", text)
+    if not m:
+        res.info(
+            f"进度文档缺少「流程模板版本」（当前模板版本 {TEMPLATE_VERSION}；见 09 §A）",
+            rel,
+        )
+        return
+    version = m.group(1)
+    if version != TEMPLATE_VERSION:
+        try:
+            older = tuple(int(x) for x in version.split(".")) < tuple(
+                int(x) for x in TEMPLATE_VERSION.split(".")
+            )
+        except ValueError:
+            older = True
+        if older:
+            res.info(
+                f"流程模板版本 {version} 落后于当前模板 {TEMPLATE_VERSION}，"
+                f"迁移步骤见 CHANGELOG 对应版本的「模板迁移」节",
+                rel,
+            )
+        else:
+            res.info(
+                f"流程模板版本 {version} 高于本脚本内置版本 {TEMPLATE_VERSION}，"
+                f"请更新检查脚本",
+                rel,
+            )
 
 
 def check_duplicates(root: Path, res: Result) -> None:
