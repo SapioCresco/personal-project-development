@@ -107,7 +107,7 @@ STAGE_TO_PLAN_STATES = {
 }
 
 # 当前 Skill 的模板版本；项目 progress.md 的「流程模板版本」落后时提示
-TEMPLATE_VERSION = "1.4.0"
+TEMPLATE_VERSION = "1.5.0"
 
 SECRET_PATTERN = re.compile(
     r'(?i)\b(api[_-]?key|secret|password|passwd|token)\b\s*[:=]\s*["\']?[A-Za-z0-9_\-]{12,}'
