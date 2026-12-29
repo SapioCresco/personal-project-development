@@ -23,7 +23,7 @@
   真实项目常用「批次 + 表格」结构。缺失「CHG 回指」才是硬错误。
 - 归档方案（`docs/plans/archive/`）是历史记录，只校验编号唯一性与文件名格式，不做内容追溯检查。
 - 未启用 `memory-bank/` 时，实施计划按模板 11 顶部声明落地为 `docs/plans/active/IMP-*.md`，执行与记忆库实施计划相同的检查（CHG 回指为硬错误，分步小节结构仅提示）。
-- `docs/domain-rules.md` 这类条件性文档缺失只提示，不告警。
+- `docs/domain-rules.md`、`docs/glossary.md` 这类条件性文档缺失只提示，不告警。
 - 短语重复扫描默认关闭：真实项目中「唯一真相源」等词会合法地出现在多份文档里，噪声偏高。
 - 允许误报。它是提醒工具，不替代人工核对，也不构成门禁本身。
 - 流程状态与方案状态不一致、模板版本落后只给提示（warning / info），不阻断旧项目。
@@ -59,12 +59,18 @@ REQUIRED = [
     ("records/CHANGELOG.md", "标准", True),
     ("records/evidence", "标准", True),
     ("docs/domain-rules.md", "标准", False),
+    ("docs/glossary.md", "标准", False),
     ("docs/plans/active", "轻量", True),
     ("docs/plans/archive", "轻量", True),
     ("docs/decisions", "完整", True),
     ("docs/contracts", "完整", True),
     ("docs/operations.md", "完整", True),
 ]
+
+OPTIONAL_DOC_HINTS = {
+    "docs/domain-rules.md": "存在口径类规则时建议建立",
+    "docs/glossary.md": "出现需要统一的领域术语时建议建立",
+}
 
 CHG_FIELDS = ["变更编号", "标题", "状态", "风险等级"]
 # 每个必需小节给一组可接受的同义标题：真实项目常按自己的习惯命名
@@ -101,7 +107,7 @@ STAGE_TO_PLAN_STATES = {
 }
 
 # 当前 Skill 的模板版本；项目 progress.md 的「流程模板版本」落后时提示
-TEMPLATE_VERSION = "1.3.0"
+TEMPLATE_VERSION = "1.4.0"
 
 SECRET_PATTERN = re.compile(
     r'(?i)\b(api[_-]?key|secret|password|passwd|token)\b\s*[:=]\s*["\']?[A-Za-z0-9_\-]{12,}'
@@ -159,8 +165,9 @@ def check_required_docs(root: Path, config: str, res: Result) -> None:
         if required:
             res.error(f"缺少文档：{rel}", rel)
         else:
-            # 是否有「口径类规则」无法自动判断，因此只提示不告警，避免不需要口径的项目被持续打扰
-            res.info(f"缺少可选文档：{rel}（存在口径类规则时建议建立）", rel)
+            # 条件性文档是否需要无法自动判断，因此只提示不告警，避免不需要它们的项目被持续打扰
+            hint = OPTIONAL_DOC_HINTS.get(rel, "按需建立")
+            res.info(f"缺少可选文档：{rel}（{hint}）", rel)
 
 
 def parse_chg_date(name: str) -> date | None:

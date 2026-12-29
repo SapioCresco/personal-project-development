@@ -5,10 +5,12 @@
 当前资源：
 
 ```text
+assets/references/
 assets/templates/
 ```
 
-其中的文件是项目文档模板，不是当前项目的实际文档。使用时应复制到目标项目的 `docs/` 或 `records/` 目录，并根据项目情况填写。
+- `assets/references/` 是 AI 在特定工作模式下按需读取的纪律参考（方案澄清与领域建模、疑难 Bug 诊断、测试设计与双轴评审），不复制到项目，也不替代项目正式文档。
+- `assets/templates/` 中的文件是项目文档模板，不是当前项目的实际文档。使用时应复制到目标项目的 `docs/` 或 `records/` 目录，并根据项目情况填写。
 
 首次使用请先阅读 `assets/templates/README.md`。
 
@@ -21,4 +23,3 @@ assets/templates/13_记忆库入口模板.md
 ```
 
 这三个模板的用途见 `assets/templates/README.md` 的文件对应关系表。
-
