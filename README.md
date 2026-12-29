@@ -2,7 +2,7 @@
 
 这是一个用于个人项目 0-1 开发、长期迭代、测试验收、发布和文档治理的 Skill。
 
-当前版本：1.5.0　最近更新：2026-12-30
+当前版本：1.6.0　最近更新：2026-12-30
 
 ## 第一次使用
 
@@ -21,6 +21,7 @@
 | 维护项目级规则 | `assets/templates/01_项目规则模板.md` |
 | 明确项目目标 | `assets/templates/02_项目章程与需求模板.md` |
 | 设计系统结构 | `assets/templates/03_架构与技术栈模板.md` |
+| 设计模块接口或做架构巡检 | `assets/references/架构设计与深化.md` |
 | 定义业务口径与不变量 | `assets/templates/14_业务口径与不变量模板.md` |
 | 统一领域术语 | `assets/templates/16_领域术语表模板.md` |
 | 记录技术选型 | `assets/templates/04_ADR技术决策模板.md` |
@@ -36,7 +37,13 @@
 
 日常提问、授权、测试、dry-run、验收和发布话术见 `日常使用速查.md`。
 
-按需参考文档位于 `assets/references/`，由 AI 在对应模式下读取，不复制到项目：方案澄清与领域建模、疑难 Bug 诊断、测试设计与双轴评审。
+按需参考文档位于 `assets/references/`，由 AI 在对应模式下读取，不复制到项目：方案澄清与领域建模、疑难 Bug 诊断、测试设计与双轴评审、架构设计与深化。
+
+## 1.6.0 的主要变化
+
+- **架构设计与深化**：新增 `assets/references/架构设计与深化.md`，引入深模块、接口、深度、接缝、适配器、杠杆、局部性、删除测试、设计两次和只读架构巡检；`03` 新增 §14 模块深度与接缝自检，`05 §3.1` 增加模块深度与接缝检查；巡检候选写入 `records/evidence/architecture-review-*.md`，不直接重构，需经用户选择后再走 CHG。
+- **自动化维护**：新增 `scripts/verify_skill_release.py`，默认只读校验与具体 harness 无关的核心发布内容（frontmatter、版本一致性、`zcode-package` 与 zip 快照）；可选通过 `--harness-config` 校验已配置的 harness 安装副本、启用状态与市场源，不在核心脚本中写死任何 harness 或本机路径。
+- **模板与提示词**：`03`、`05`、`08`、`10`、`日常使用速查.md`、`目录导航.md`、`assets/README.md`、`assets/templates/README.md`、`agents/openai.yaml` 同步架构参考与校验工具入口；检查脚本模板版本升至 1.6.0。
 
 ## 1.5.0 的主要变化
 
@@ -91,4 +98,19 @@ Skill 自身的目录划分与各目录用途、项目推荐的目录结构，�
 
 Skill 自身的版本变更记录见 `CHANGELOG.md`。
 
-`assets/templates/` 是 Skill 内部项目模板的唯一实体位置，修改模板只改这里；`assets/references/` 是 AI 按需读取的纪律参考，不复制到项目。`zcode-package/` 与 `personal-project-development.zip` 是发布快照，随版本整体同步。`assets/templates/README.md` 是面向复制后项目的模板包说明，与 Skill 根目录 `README.md` 的使用入口职责不同，不要求逐字一致。
+`assets/templates/` 是 Skill 内部项目模板的唯一实体位置，修改模板只改这里；`assets/references/` 是 AI 按需读取的纪律参考，不复制到项目；`scripts/verify_skill_release.py` 是维护者使用的发布与安装一致性校验脚本；`scripts/check_privacy.py` 是提交前隐私扫描脚本。`zcode-package/` 与 `personal-project-development.zip` 是发布快照，随版本整体同步。`assets/templates/README.md` 是面向复制后项目的模板包说明，与 Skill 根目录 `README.md` 的使用入口职责不同，不要求逐字一致。
+
+### 维护者校验命令
+
+```bash
+python scripts/verify_skill_release.py
+python scripts/verify_skill_release.py --json
+python scripts/verify_skill_release.py --harness-config /path/to/harness-targets.json
+python scripts/check_privacy.py
+python scripts/check_privacy.py --history
+python scripts/check_privacy.py --denylist /path/to/private-terms.txt
+```
+
+默认不读取任何本地 harness 目录。需要检查本机安装副本时，使用通用 JSON 配置描述 `harnesses`（字段与示例见脚本文件头注释），由配置决定检查哪些 harness、路径、启用状态或市场源。
+
+隐私扫描默认检查当前 Git 跟踪文件中的本机绝对路径、邮箱、密钥样式等；`--history` 额外检查提交说明和标签注释；`--denylist` 可指定不随仓库提交的本地敏感词列表。

@@ -2,6 +2,41 @@
 
 本文件记录 **Skill 自身**的版本变更。使用本 Skill 的项目，各自在自己的 `records/CHANGELOG.md` 记录项目变更（结构见 `assets/templates/09_进度与变更日志模板.md`）。
 
+## 1.6.0 — 2026-12-30
+
+主题：补强架构设计与深化能力，并增加可重复运行的发布/安装一致性校验，降低长期维护与多客户端漂移成本。
+
+### 新增
+
+- **架构设计与深化参考**（`assets/references/架构设计与深化.md`）：引入模块、接口、深度、接缝、适配器、杠杆、局部性、删除测试、关键接口设计两次和只读架构巡检；明确巡检只输出候选到 `records/evidence/architecture-review-YYYYMMDD.md`，不直接重构，候选经用户选择后再走 CHG。
+- **模块深度与接缝自检**（`03_架构与技术栈模板.md` §14）：新增模块/公共接口/隐藏行为/删除测试/测试接缝/可深化候选表，以及深模块和接缝检查规则。
+- **发布与安装一致性校验脚本**（`scripts/verify_skill_release.py`）：默认只读检查与具体 harness 无关的核心发布内容：`SKILL.md` frontmatter、README/CHANGELOG/检查脚本/插件清单/市场清单版本一致、`zcode-package` 副本与 zip 逐文件一致；可选通过 `--harness-config` 按通用 JSON 配置检查本地 harness 安装副本、启用状态与市场源，不在核心代码中写死任何 harness 或本机路径。
+- **提交前隐私扫描脚本**（`scripts/check_privacy.py`）：只读扫描当前 Git 跟踪文件中的本机绝对路径、邮箱、密钥样式和私钥头；`--history` 额外扫描提交说明与标签注释；`--denylist` 可指定不随仓库提交的本地敏感词列表；输出只报告类别和位置，不回显命中文本。
+
+### 变更
+
+- **主 Skill**（`SKILL.md`）：版本升至 1.6.0；新增工作模式 12「架构设计与巡检」；上下文预检与按需参考列表加入《架构设计与深化》；变更方案质量要求增加关键接口/模块边界自检。
+- **方案与架构模板**（`05 §3.1`、`03 §14`）：设计原则增加模块深度与接缝检查；架构模板增加可选的模块深度与接缝自检表。
+- **文档与速查**（`08`、`10`、`日常使用速查.md`、`目录导航.md`、`assets/README.md`、`assets/templates/README.md`）：登记架构参考归属、初始化可选自检、设计两次/架构巡检提示词、深模块/接缝/删除测试术语，以及维护脚本入口。
+- **检查脚本与清单**（`15_文档结构检查脚本.py`、`plugin.json`、`marketplace.json`、`agents/openai.yaml`）：模板版本升至 1.6.0；默认提示词补充深模块、接缝和只读架构巡检；插件/市场描述补充架构深化。
+
+### 模板迁移
+
+旧项目按需迁移，不要求整文件覆盖：
+
+1. `docs/architecture.md`：按需补 `03 §14` 模块深度与接缝自检表；定期架构巡检可读取 `03` 和《架构设计与深化》。
+2. `docs/plans/active/CHG-*.md`：§3.1 设计原则按需补“模块深度与接缝”一行；关键接口设计两次和巡检候选仍记录在 §3.1/§4，不新增强制字段。
+3. `PROJECT_RULES.md`、`records/progress.md`：无需新增字段；流程模板版本可更新为 1.6.0。
+4. 可选：将 `scripts/check_docs.py` 更新为 1.6.0 版，以识别当前模板版本。
+5. 维护者：运行 `python scripts/verify_skill_release.py` 校验核心版本与快照；如需检查本机 harness，提供 `--harness-config` 通用配置；首次运行前先同步发布快照。
+
+### 验证
+
+- `verify_skill_release.py`：`py_compile` 通过；默认模式检查 frontmatter、版本、快照和 zip；`--harness-config`、`--check-harnesses`、`--json` 可用；核心脚本不包含任何具体 harness 名称或本机路径。
+- `15_文档结构检查脚本.py`：`py_compile` 通过；1.6.0 标准档 mock 项目 `error 0 / warning 0`；1.5.0 旧项目仅提示模板版本落后。
+- 主目录与 `zcode-package` 副本、zip 逐文件哈希一致；版本号在 SKILL.md、README.md、plugin.json、marketplace.json 同步为 1.6.0。
+- 未采用项：不新增顶层 Skill、不引入 issue tracker/CI 强依赖、不将架构巡检做成强制门禁；不把具体 harness 或某台电脑的路径写进通用 Skill 核心；调研、交接与复盘的独立参考留待后续按需评估。
+
 ## 1.5.0 — 2026-12-30
 
 主题：补齐编码行为纪律——简洁优先、精准修改、主动呈现假设与更简单方案，让流程约束真正落到代码改动质量上。

@@ -1,6 +1,6 @@
 ---
 name: personal-project-development
-version: 1.5.0
+version: 1.6.0
 description: Create and maintain a personal project's requirements, domain glossary, architecture, stepwise implementation plans, tests, acceptance records, release notes, operations docs, and optional AI context. Use when a user asks to start a project, clarify a plan or domain terms, plan or execute a feature, diagnose a hard bug, review implementation against a plan, organize development workflow, audit project documentation, or prepare a release; do not use for ordinary coding tasks that do not need project-process guidance.
 ---
 
@@ -38,7 +38,7 @@ description: Create and maintain a personal project's requirements, domain gloss
 
 1. **初始化项目**：检查项目根目录，阅读资源说明和初始化检查清单，只创建项目真正需要的文档。
 2. **规划或实施功能/修复**：方案编制前按 `assets/references/方案澄清与领域建模.md` 完成必要澄清，主动呈现假设、多种解释与更简单方案；阅读功能变更方案模板；涉及代码测试或实现评审时，按 `assets/references/测试设计与双轴评审.md` 约定测试接缝、按垂直切片推进，并遵循简洁优先与精准修改；当改动涉及需求、架构、契约、验收或运维时，同时阅读对应模板。
-3. **做技术决策**：阅读 ADR 模板与领域建模参考，先确认术语；只有同时满足 ADR 适用门槛（难以逆转、缺少背景会令人困惑、真实取舍）才新建 ADR，否则把决定记录在 CHG §4、术语表或实施记录中。
+3. **做技术决策**：阅读 ADR 模板与领域建模参考，先确认术语；关键接口或模块边界设计按 `assets/references/架构设计与深化.md` 做深模块与接缝自检；只有同时满足 ADR 适用门槛（难以逆转、缺少背景会令人困惑、真实取舍）才新建 ADR，否则把决定记录在 CHG §4、术语表或实施记录中。
 4. **审查项目文档**：阅读 SSOT／文档管理模板，检查重复、过期、缺失或相互冲突的唯一真相源。项目内若已落地结构检查脚本（`scripts/check_docs.py`），先运行它，把输出当线索而不是结论。
 5. **准备验收或发布**：阅读验收与发布模板，必要时同时阅读运维和进度／变更日志模板。
 6. **初始化或审查 AI 上下文**：只有在用户要求，或项目明显使用 AI 上下文层时，才阅读记忆库说明并检查 `memory-bank/`。
@@ -47,6 +47,7 @@ description: Create and maintain a personal project's requirements, domain gloss
 9. **恢复中断的工作**：先按 `PROJECT_RULES.md` §6.1 只读核对工作区、git 历史和外部副作用，再按 `records/progress.md` 的「流程状态」继续；不重复已完成动作。
 10. **诊断疑难 Bug**：阅读 `assets/references/疑难Bug诊断.md`，先建立能对当前症状变红的紧反馈回路，再复现、最小化、提出可证伪假设、单变量插桩、修复并补回归测试；未建立反馈回路前不猜测根因。
 11. **实施后评审**：代码类改动按 `assets/references/测试设计与双轴评审.md` 做方案符合轴与规范/设计轴评审，结果写入 `05 §10.2`；阻塞项关闭后才进入待验收。
+12. **架构设计与巡检**：阅读 `assets/references/架构设计与深化.md`，用深模块、接口、深度、接缝、适配器、杠杆、局部性检查模块边界；关键接口可设计两次，定期巡检只输出候选到 `records/evidence/architecture-review-*.md`，不直接重构，候选经用户选择后再走 CHG 流程。
 
 只读取当前模式相关的资源。完整模板位于 `assets/templates/`，不要默认加载全部模板。
 
@@ -59,6 +60,7 @@ description: Create and maintain a personal project's requirements, domain gloss
 - 需求或方案澄清、术语冲突：`assets/references/方案澄清与领域建模.md`，以及项目 `docs/glossary.md`（如存在）；
 - 疑难、偶发或性能回退 Bug：`assets/references/疑难Bug诊断.md`；
 - 代码测试与实现评审：`assets/references/测试设计与双轴评审.md`；
+- 模块/接口设计、重构评估或定期架构巡检：`assets/references/架构设计与深化.md`；
 - 涉及数值口径、单位、时间基准或数据对齐的改动：额外读取 `docs/domain-rules.md`；
 - 架构、数据库、公共契约、生产数据、发布或不可逆改动：完整的相关记忆库与正式文档，包括回滚和验收记录。
 
@@ -79,6 +81,7 @@ description: Create and maintain a personal project's requirements, domain gloss
 - `assets/references/方案澄清与领域建模.md`：设计树与前沿轮次、事实/决策分工、领域术语收敛、ADR 门槛；
 - `assets/references/疑难Bug诊断.md`：紧反馈回路、复现与最小化、可证伪假设、单变量插桩、回归测试与清理；
 - `assets/references/测试设计与双轴评审.md`：测试接缝、好/坏测试、红绿垂直切片、简洁优先与精准修改、方案符合轴与规范/设计轴评审。
+- `assets/references/架构设计与深化.md`：深模块、接口、深度、接缝、适配器、杠杆、局部性、删除测试、设计两次、只读架构巡检。
 
 ## 标准工作流
 
@@ -153,6 +156,7 @@ L3/L4 工作、外部写入、生产数据、发布和不可逆操作默认使�
 - 目标与非目标；
 - 当前实现与受影响的使用方；
 - 设计与边界／错误语义；
+- 关键接口/模块边界的深模块与接缝自检（必要时记录设计两次的比较）；
 - 简洁性自检：最简可行方案、不能更简单的原因、未要求的抽象/配置/扩展点/错误处理；
 - 精准修改边界：本次必须改什么、明确不顺手改哪些相邻代码/格式/既有死代码；
 - 实施批次；
