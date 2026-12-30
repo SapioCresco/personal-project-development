@@ -1,6 +1,6 @@
 ---
 name: personal-project-development
-version: 1.7.0
+version: 1.7.1
 description: Create and maintain a personal project's requirements, domain glossary, architecture, stepwise implementation plans, tests, acceptance records, release notes, operations docs, and lean AI context hygiene. Use when a user asks to start a project, clarify a plan or domain terms, plan or execute a feature, diagnose a hard bug, review implementation against a plan, deepen module architecture, hand off a session or run a retrospective, organize development workflow, audit project documentation, or prepare a release; prefer the simplest sufficient change and surgical edits; do not use for ordinary coding tasks that do not need project-process guidance.
 ---
 
@@ -15,7 +15,7 @@ description: Create and maintain a personal project's requirements, domain gloss
 1. 从包内 `README.md`、`目录导航.md` 和 `日常使用速查.md` 开始。
 2. 先用用户的语言解释目录映射和常用提问模式，再让对方选择模板。
 3. 说明 `plans` 是文档类型，`active` 和 `archive` 是生命周期状态。
-4. 只展示最小的下一步；除用户明确要求初始化外，引导阶段不修改项目文件。
+4. 只展示最小的下一步（区分“空目录 0-1 初始化”与“存量项目梳理纳管”）；除用户明确要求初始化外，引导阶段不修改项目文件。
 
 面向工具的目录名保持稳定，面向人的说明放在各 README 文件中。项目变更方案统一放在 `docs/plans/active` 和 `docs/plans/archive`。
 
@@ -36,7 +36,9 @@ description: Create and maintain a personal project's requirements, domain gloss
 
 ## 选择工作模式
 
-1. **初始化项目**：检查项目根目录，阅读资源说明和初始化检查清单，只创建项目真正需要的文档。
+1. **初始化项目**：先检查项目根目录，阅读资源说明和 `10_项目初始化检查清单.md`，再按目录现状走对应路径（不写业务代码、不部署）：
+   - **1a 空目录 0-1 初始化**：先按 `assets/references/方案澄清与领域建模.md` 用设计树前沿轮次问清目标、核心功能、非目标、场景与约束 → 给出 2–3 套技术栈方案及推荐（含取舍，贴合个人项目维护成本）由用户拍板 → 确认档位与规则文件名（`PROJECT_RULES.md` / `CLAUDE.md` / `AGENTS.md` 三选一）→ 一次性生成带真实内容的文档骨架；**禁止先创建一堆空白占位模板**。
+   - **1b 存量项目只读梳理与补建规范**：先只读盘点代码、依赖清单、配置、测试、`git log` 与现有文档（若已存在 `scripts/check_docs.py` 可先只读运行作为线索）→ 严格分离“已查证事实（附文件/命令证据）”与“推断/待确认项（业务目标、口径、生产隔离、风险）”→ 尊重已有命名与规则文件（已有 `CLAUDE.md` / `AGENTS.md` / `PROJECT_RULES.md` 时只提增量合并建议，不新建第二份）→ 输出纳管映射提案（新建 / 合并 / 不动 / 推荐档位），用户确认后再写入，严禁覆盖已有文档或修改业务代码。
 2. **规划或实施功能/修复**：方案编制前按 `assets/references/方案澄清与领域建模.md` 完成必要澄清，主动呈现假设、多种解释与更简单方案；阅读功能变更方案模板；涉及代码测试或实现评审时，按 `assets/references/测试设计与双轴评审.md` 约定测试接缝、按垂直切片推进，并遵循简洁优先与精准修改；当改动涉及需求、架构、契约、验收或运维时，同时阅读对应模板。
 3. **做技术决策**：阅读 ADR 模板与领域建模参考，先确认术语；关键接口或模块边界设计按 `assets/references/架构设计与深化.md` 做深模块与接缝自检；只有同时满足 ADR 适用门槛（难以逆转、缺少背景会令人困惑、真实取舍）才新建 ADR，否则把决定记录在 CHG §4、术语表或实施记录中。
 4. **审查项目文档**：阅读 SSOT／文档管理模板，检查重复、过期、缺失或相互冲突的唯一真相源。项目内若已落地结构检查脚本（`scripts/check_docs.py`），先运行它，把输出当线索而不是结论。
