@@ -2,8 +2,8 @@
 """文档结构检查脚本（可选）
 
 用途：在项目根目录执行，检查这套流程要求的关键文档是否存在、变更方案字段是否完整、
-实施计划是否回指变更方案、进行中的方案是否长期未归档、流程状态与方案状态是否一致，
-以及规则文本是否被多处置顶。
+实施计划是否回指变更方案、进行中的方案是否长期未归档、流程状态与方案状态是否一致、
+文档是否存在明显膨胀或本地死链，以及规则文本是否被多处置顶。
 
 用法：
 
@@ -12,18 +12,21 @@
     python scripts/check_docs.py --config 轻量    # 轻量 / 标准 / 完整
     python scripts/check_docs.py --json          # 以 JSON 输出
     python scripts/check_docs.py --phrases       # 额外扫描疑似重复定义的短语
+    python scripts/check_docs.py --no-links      # 跳过本地相对链接检查
 
 退出码：0 = 无 error 级问题；1 = 存在 error 级问题。
 
 边界说明：
 - 本脚本只做结构检查，不判断内容是否正确，也不修改任何文件。
+- 项目规则文件支持 `PROJECT_RULES.md` 或客户端约定名 `CLAUDE.md` / `AGENTS.md` 三选一；三者均缺失报 error，同时存在多份时给 warning 提示只保留一份正文。
 - 小节检查以标题行为准：只在正文里提到某个小节名称，不算存在。
 - 小节标题接受同义写法（例如「评审意见」/「评审记录」），避免因命名习惯误报。
 - 实施计划的分步小节（验证方式 / 完成标准 / 停止条件）缺失只提示：格式允许因地制宜，
   真实项目常用「批次 + 表格」结构。缺失「CHG 回指」才是硬错误。
-- 归档方案（`docs/plans/archive/`）是历史记录，只校验编号唯一性与文件名格式，不做内容追溯检查。
+- 归档方案（`docs/plans/archive/`）是历史记录，只校验编号唯一性与文件名格式，不做内容追溯检查；可选大型主题地图（`MAP-*.md`）不按 CHG 字段校验。
 - 未启用 `memory-bank/` 时，实施计划按模板 11 顶部声明落地为 `docs/plans/active/IMP-*.md`，执行与记忆库实施计划相同的检查（CHG 回指为硬错误，分步小节结构仅提示）。
 - `docs/domain-rules.md`、`docs/glossary.md` 这类条件性文档缺失只提示，不告警。
+- 文档体量、滚动窗口条目数、记忆库反超正式文档与本地死链检查均只输出 warning / info，不阻断旧项目。
 - 短语重复扫描默认关闭：真实项目中「唯一真相源」等词会合法地出现在多份文档里，噪声偏高。
 - 允许误报。它是提醒工具，不替代人工核对，也不构成门禁本身。
 - 流程状态与方案状态不一致、模板版本落后只给提示（warning / info），不阻断旧项目。
@@ -41,6 +44,7 @@ import re
 import sys
 from datetime import date, datetime
 from pathlib import Path
+from urllib.parse import unquote
 
 MARKDOWN = "*.md"
 
@@ -48,9 +52,11 @@ MARKDOWN = "*.md"
 # 配置档顺序：轻量 < 标准 < 完整
 LEVELS = ["轻量", "标准", "完整"]
 
+# 项目级规则文件允许的落地名（三选一，正文只能有一个来源；见 01 顶部与 10 §2）
+RULE_FILE_ALIASES = ("PROJECT_RULES.md", "CLAUDE.md", "AGENTS.md")
+
 REQUIRED = [
     ("README.md", "轻量", True),
-    ("PROJECT_RULES.md", "轻量", True),
     ("docs/requirements.md", "轻量", True),
     ("docs/architecture.md", "轻量", True),
     ("records/progress.md", "轻量", True),
@@ -107,13 +113,34 @@ STAGE_TO_PLAN_STATES = {
 }
 
 # 当前 Skill 的模板版本；项目 progress.md 的「流程模板版本」落后时提示
-TEMPLATE_VERSION = "1.6.0"
+TEMPLATE_VERSION = "1.7.0"
 
 SECRET_PATTERN = re.compile(
     r'(?i)\b(api[_-]?key|secret|password|passwd|token)\b\s*[:=]\s*["\']?[A-Za-z0-9_\-]{12,}'
 )
 
 ACTIVE_STALE_DAYS = 45
+
+# 文档防膨胀软阈值（仅 warning / info，不阻断旧项目）
+PROGRESS_MAX_LINES = 300
+PROGRESS_MAX_BYTES = 30_000
+PROGRESS_MAX_ENTRIES = 20
+RULES_MAX_LINES = 300
+RULES_MAX_BYTES = 25_000
+MEMORY_BANK_MAX_LINES = 200
+MEMORY_BANK_MAX_BYTES = 20_000
+ARCH_INFO_LINES = 600
+ARCH_INFO_BYTES = 60_000
+
+MEMORY_BANK_OFFICIAL_MAP = {
+    "project-requirements.md": "docs/requirements.md",
+    "tech-stack.md": "docs/tech-stack.md",
+    "architecture.md": "docs/architecture.md",
+    "progress.md": "records/progress.md",
+}
+
+MD_LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
+LINK_PLACEHOLDER_MARKERS = ("{", "}", "<", ">", "*", "...", "YYYY", "NNN", "X.Y")
 
 
 class Result:
@@ -155,6 +182,19 @@ def has_heading(text: str, keyword: str) -> bool:
 
 
 def check_required_docs(root: Path, config: str, res: Result) -> None:
+    existing_rules = [name for name in RULE_FILE_ALIASES if (root / name).is_file()]
+    if not existing_rules:
+        res.error(
+            "缺少项目规则文档：PROJECT_RULES.md（或客户端约定名 CLAUDE.md / AGENTS.md）",
+            "PROJECT_RULES.md",
+        )
+    elif len(existing_rules) > 1:
+        res.warn(
+            f"同时存在多份项目规则候选文件（{'、'.join(existing_rules)}）；"
+            "规则正文只能有一个来源，避免维护两份",
+            ", ".join(existing_rules),
+        )
+
     allowed = LEVELS.index(config)
     for rel, min_level, required in REQUIRED:
         if LEVELS.index(min_level) > allowed:
@@ -430,6 +470,176 @@ def check_duplicates(root: Path, res: Result) -> None:
             )
 
 
+def file_metrics(path: Path) -> tuple[int, int]:
+    try:
+        data = path.read_bytes()
+    except OSError:
+        return 0, 0
+    lines = len(data.decode("utf-8", errors="replace").splitlines())
+    return lines, len(data)
+
+
+def count_progress_entries(text: str) -> int:
+    """统计进度文档「最近变更索引 / 变更记录 / 变更历史」节的条目数。
+
+    兼容旧格式（### 标题）与新格式（表格行）。若存在 ### 条目则按 ### 计数，
+    避免把条目内部的子表格重复算入。
+    """
+    m = re.search(
+        r"^##\s*(?:最近变更索引|变更记录|变更历史)[^\n]*\n(.*?)(?=^##\s+|\Z)",
+        text,
+        re.MULTILINE | re.DOTALL,
+    )
+    if not m:
+        return 0
+
+    body = m.group(1)
+    in_fence = False
+    h3_count = 0
+    table_rows = 0
+    after_separator = False
+
+    for line in body.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("```") or stripped.startswith("~~~"):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        if stripped.startswith("### "):
+            h3_count += 1
+            continue
+        if stripped.startswith("|") and stripped.endswith("|"):
+            if re.match(r"^\|\s*:?-{2,}", stripped):
+                after_separator = True
+                continue
+            if after_separator:
+                cells = [c.strip() for c in stripped.strip("|").split("|")]
+                if any(cells) and not any("YYYY-MM-DD" in c for c in cells):
+                    table_rows += 1
+        elif stripped == "":
+            after_separator = False
+
+    return h3_count if h3_count > 0 else table_rows
+
+
+def check_doc_bloat(root: Path, res: Result) -> None:
+    """文档防膨胀软检查（仅 warning / info，不阻断旧项目）。"""
+    progress_path = root / "records" / "progress.md"
+    if progress_path.is_file():
+        rel = progress_path.relative_to(root).as_posix()
+        lines, size = file_metrics(progress_path)
+        if lines > PROGRESS_MAX_LINES or size > PROGRESS_MAX_BYTES:
+            res.warn(
+                f"进度文档偏长（{lines} 行 / {size} 字节，建议 ≤ {PROGRESS_MAX_LINES} 行且 ≤ {PROGRESS_MAX_BYTES // 1000} KB）；"
+                "请按 09 §A 保持滚动窗口并移出或归档旧条目",
+                rel,
+            )
+        entries = count_progress_entries(read_text(progress_path))
+        if entries > PROGRESS_MAX_ENTRIES:
+            res.warn(
+                f"进度文档变更索引过多（{entries} 条，软上限 {PROGRESS_MAX_ENTRIES} 条）；"
+                "建议移出旧条目或按季/月归档到 records/archive/",
+                rel,
+            )
+
+    for name in RULE_FILE_ALIASES:
+        rule_path = root / name
+        if not rule_path.is_file():
+            continue
+        lines, size = file_metrics(rule_path)
+        if lines > RULES_MAX_LINES or size > RULES_MAX_BYTES:
+            res.warn(
+                f"常驻规则文件偏长（{lines} 行 / {size} 字节，建议 ≤ {RULES_MAX_LINES} 行且 ≤ {RULES_MAX_BYTES // 1000} KB）；"
+                "按 01 §7 优先将机械性约束转为自动检查并淘汰旧条款",
+                name,
+            )
+
+    mb_dir = root / "memory-bank"
+    if mb_dir.is_dir():
+        for path in sorted(mb_dir.glob(MARKDOWN)):
+            rel = path.relative_to(root).as_posix()
+            lines, size = file_metrics(path)
+            if lines > MEMORY_BANK_MAX_LINES or size > MEMORY_BANK_MAX_BYTES:
+                res.warn(
+                    f"记忆库文件偏长（{lines} 行 / {size} 字节，建议 ≤ {MEMORY_BANK_MAX_LINES} 行且 ≤ {MEMORY_BANK_MAX_BYTES // 1000} KB）；"
+                    "记忆库只存摘要，请裁剪或评估停用",
+                    rel,
+                )
+            official_rel = MEMORY_BANK_OFFICIAL_MAP.get(path.name)
+            if official_rel:
+                official_path = root / official_rel
+                if official_path.is_file():
+                    _, official_size = file_metrics(official_path)
+                    if official_size > 0 and size > official_size:
+                        res.warn(
+                            f"记忆库摘要体量（{size} 字节）大于对应正式文档 {official_rel}（{official_size} 字节），"
+                            "违背只存摘要定位",
+                            rel,
+                        )
+
+    arch_path = root / "docs" / "architecture.md"
+    if arch_path.is_file():
+        rel = arch_path.relative_to(root).as_posix()
+        lines, size = file_metrics(arch_path)
+        if lines > ARCH_INFO_LINES or size > ARCH_INFO_BYTES:
+            res.info(
+                f"架构文档较长（{lines} 行 / {size} 字节）；请确认本文件只保留现状快照，未按方案编号追加历史流水",
+                rel,
+            )
+
+
+def check_broken_links(root: Path, res: Result) -> None:
+    """检查核心活跃文档中的本地相对 Markdown 链接是否指向不存在的文件。"""
+    targets: list[Path] = []
+    for name in ("README.md", *RULE_FILE_ALIASES):
+        p = root / name
+        if p.is_file():
+            targets.append(p)
+    for folder in ("docs", "records", "memory-bank"):
+        base = root / folder
+        if not base.is_dir():
+            continue
+        for p in sorted(base.rglob(MARKDOWN)):
+            rel_parts = p.relative_to(root).parts
+            # 跳过历史归档目录，避免旧文档噪声
+            if "archive" in rel_parts:
+                continue
+            targets.append(p)
+
+    for path in targets:
+        rel = path.relative_to(root).as_posix()
+        in_fence = False
+        for lineno, line in enumerate(read_text(path).splitlines(), start=1):
+            stripped = line.lstrip()
+            if stripped.startswith("```") or stripped.startswith("~~~"):
+                in_fence = not in_fence
+                continue
+            if in_fence:
+                continue
+            clean_line = re.sub(r"`[^`]*`", "", line)
+            for match in MD_LINK_RE.finditer(clean_line):
+                raw = match.group(1).strip()
+                if not raw:
+                    continue
+                target = raw.split()[0]
+                if re.match(r"^(?:https?://|mailto:|tel:|data:|file://|#)", target, re.I):
+                    continue
+                target = target.split("#", 1)[0].split("?", 1)[0].strip()
+                if not target:
+                    continue
+                if any(marker in target for marker in LINK_PLACEHOLDER_MARKERS):
+                    continue
+                decoded = unquote(target)
+                if decoded.startswith("/"):
+                    candidate_rel = root / decoded.lstrip("/")
+                    exists = candidate_rel.exists()
+                else:
+                    exists = (path.parent / decoded).exists() or (root / decoded).exists()
+                if not exists:
+                    res.warn(f"失效的相对链接：{target}（第 {lineno} 行）", rel)
+
+
 def check_secrets(root: Path, res: Result) -> None:
     for path in sorted(root.rglob(MARKDOWN)):
         if any(part in {".git", "node_modules", ".venv"} for part in path.parts):
@@ -450,6 +660,11 @@ def main() -> int:
         action="store_true",
         help="额外扫描疑似重复定义的短语（真实项目中噪声较高，默认关闭）",
     )
+    parser.add_argument(
+        "--no-links",
+        action="store_true",
+        help="跳过活跃文档中的本地相对链接检查",
+    )
     args = parser.parse_args()
 
     root = Path(args.root).resolve()
@@ -462,6 +677,9 @@ def main() -> int:
     active_count, archive_count = check_change_plans(root, res)
     check_impl_plan(root, res)
     check_progress_state(root, res)
+    check_doc_bloat(root, res)
+    if not args.no_links:
+        check_broken_links(root, res)
     if args.phrases:
         check_duplicates(root, res)
     check_secrets(root, res)

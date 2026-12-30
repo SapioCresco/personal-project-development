@@ -1,7 +1,7 @@
 ---
 name: personal-project-development
-version: 1.6.0
-description: Create and maintain a personal project's requirements, domain glossary, architecture, stepwise implementation plans, tests, acceptance records, release notes, operations docs, and optional AI context. Use when a user asks to start a project, clarify a plan or domain terms, plan or execute a feature, diagnose a hard bug, review implementation against a plan, organize development workflow, audit project documentation, or prepare a release; do not use for ordinary coding tasks that do not need project-process guidance.
+version: 1.7.0
+description: Create and maintain a personal project's requirements, domain glossary, architecture, stepwise implementation plans, tests, acceptance records, release notes, operations docs, and lean AI context hygiene. Use when a user asks to start a project, clarify a plan or domain terms, plan or execute a feature, diagnose a hard bug, review implementation against a plan, deepen module architecture, hand off a session or run a retrospective, organize development workflow, audit project documentation, or prepare a release; prefer the simplest sufficient change and surgical edits; do not use for ordinary coding tasks that do not need project-process guidance.
 ---
 
 # 个人项目开发流程
@@ -19,7 +19,7 @@ description: Create and maintain a personal project's requirements, domain gloss
 
 面向工具的目录名保持稳定，面向人的说明放在各 README 文件中。项目变更方案统一放在 `docs/plans/active` 和 `docs/plans/archive`。
 
-如果项目要跨多个会话用 AI 开发，询问是否需要可选的 `memory-bank/` 上下文层。创建前先阅读 `assets/templates/` 中的记忆库说明。`docs/` 与 `records/` 始终是正式唯一真相源；`memory-bank/` 只保存摘要、当前计划、进度索引和链接。不要为同一事实建立第二份独立副本。
+`memory-bank/` 默认不启用：新项目和正式文档保持精炼的项目，直接按需读取 `docs/`、`records/` 和 `docs/plans/active/IMP-*.md` 即可。仅当正式文档天然庞大、直接按需读取成本过高时，再询问是否启用可选的 `memory-bank/` 上下文层；创建前先阅读 `assets/templates/12_记忆库使用说明.md`。`docs/` 与 `records/` 始终是正式唯一真相源；`memory-bank/` 只保存摘要、当前计划和链接，且不得膨胀超过正式文档。不要为同一事实建立第二份独立副本。
 
 ## 个人项目边界
 
@@ -48,6 +48,7 @@ description: Create and maintain a personal project's requirements, domain gloss
 10. **诊断疑难 Bug**：阅读 `assets/references/疑难Bug诊断.md`，先建立能对当前症状变红的紧反馈回路，再复现、最小化、提出可证伪假设、单变量插桩、修复并补回归测试；未建立反馈回路前不猜测根因。
 11. **实施后评审**：代码类改动按 `assets/references/测试设计与双轴评审.md` 做方案符合轴与规范/设计轴评审，结果写入 `05 §10.2`；阻塞项关闭后才进入待验收。
 12. **架构设计与巡检**：阅读 `assets/references/架构设计与深化.md`，用深模块、接口、深度、接缝、适配器、杠杆、局部性检查模块边界；关键接口可设计两次，定期巡检只输出候选到 `records/evidence/architecture-review-*.md`，不直接重构，候选经用户选择后再走 CHG 流程。
+13. **会话交接、阶段复盘与大型主题地图**：阅读 `assets/references/会话交接与阶段复盘.md`，生成不污染仓库的临时交接摘要（带时间戳与现场核验提醒、只引指针）；复盘按“自动化检查 > 导航 > 工具隔离 > 项目规则”只读输出建议；仅在 L3/L4 大主题需拆出多个先后依赖 CHG 时建立可选 `docs/plans/active/MAP-*.md` 纯索引地图。
 
 只读取当前模式相关的资源。完整模板位于 `assets/templates/`，不要默认加载全部模板。
 
@@ -61,6 +62,7 @@ description: Create and maintain a personal project's requirements, domain gloss
 - 疑难、偶发或性能回退 Bug：`assets/references/疑难Bug诊断.md`；
 - 代码测试与实现评审：`assets/references/测试设计与双轴评审.md`；
 - 模块/接口设计、重构评估或定期架构巡检：`assets/references/架构设计与深化.md`；
+- 跨会话交接、阶段复盘或跨多 CHG 的大型主题地图：`assets/references/会话交接与阶段复盘.md`；
 - 涉及数值口径、单位、时间基准或数据对齐的改动：额外读取 `docs/domain-rules.md`；
 - 架构、数据库、公共契约、生产数据、发布或不可逆改动：完整的相关记忆库与正式文档，包括回滚和验收记录。
 
@@ -81,7 +83,8 @@ description: Create and maintain a personal project's requirements, domain gloss
 - `assets/references/方案澄清与领域建模.md`：设计树与前沿轮次、事实/决策分工、领域术语收敛、ADR 门槛；
 - `assets/references/疑难Bug诊断.md`：紧反馈回路、复现与最小化、可证伪假设、单变量插桩、回归测试与清理；
 - `assets/references/测试设计与双轴评审.md`：测试接缝、好/坏测试、红绿垂直切片、简洁优先与精准修改、方案符合轴与规范/设计轴评审。
-- `assets/references/架构设计与深化.md`：深模块、接口、深度、接缝、适配器、杠杆、局部性、删除测试、设计两次、只读架构巡检。
+- `assets/references/架构设计与深化.md`：深模块、接口、深度、接缝、适配器、杠杆、局部性、删除测试、设计两次、只读架构巡检；
+- `assets/references/会话交接与阶段复盘.md`：一次性临时交接摘要、只读阶段复盘（自动化优先）与可选跨多 CHG 的大型主题地图（`MAP-*.md`）。
 
 ## 标准工作流
 
@@ -173,15 +176,15 @@ L3/L4 工作、外部写入、生产数据、发布和不可逆操作默认使�
 - 需求：项目目标、范围与业务规则；
 - 领域术语：规范名称、定义与歧义边界，落地为 `docs/glossary.md`（模板 16，按需建立）；
 - 口径：业务口径、单位、时间基准与不变量，落地为 `docs/domain-rules.md`（模板 14），使用术语表中的规范术语；
-- 架构：当前模块、数据流与系统边界；
+- 架构：当前模块、数据流与系统边界（现状快照，覆写更新，不追加历史流水）；
 - 技术栈：技术选型、版本与升级风险，落地为 `docs/tech-stack.md`；
 - ADR：重要决策为什么这样定；
 - 契约：API、数据、事件与 UI 约定；
-- 进度：当前状态与里程碑证据；
+- 进度：当前流程状态与最近变更滚动索引（`records/progress.md`，不堆积全量历史；历史以归档 CHG、Git 与 CHANGELOG 为准）；
 - 变更日志：面向使用者的版本历史；
-- 验收：什么算完成；
+- 验收：什么算完成（当前态与回归防护，历史明细留归档 CHG 与证据）；
 - 运维：如何运行、观测、排障与恢复；
-- 记忆库：可选的 AI 上下文，保存摘要、当前实施计划、进度索引和链接；正式的需求、架构、契约、验收、运维和进度仍以 `docs/` 与 `records/` 为准。
+- 记忆库：默认不启用的可选 AI 上下文，保存摘要、当前实施计划和链接；正式的需求、架构、契约、验收、运维和进度仍以 `docs/` 与 `records/` 为准。
 
 行为变化时，更新拥有该内容的唯一真相源，其他位置只做链接，不要把长段描述复制到多份文档。
 

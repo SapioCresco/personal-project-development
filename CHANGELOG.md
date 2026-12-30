@@ -2,6 +2,56 @@
 
 本文件记录 **Skill 自身**的版本变更。使用本 Skill 的项目，各自在自己的 `records/CHANGELOG.md` 记录项目变更（结构见 `assets/templates/09_进度与变更日志模板.md`）。
 
+## 1.7.0 — 2026-12-30
+
+主题：补齐长周期项目的文档防膨胀与上下文保鲜治理、收敛 `memory-bank/` 默认策略、升级按需参考与文档检查脚本，并打磨 Skill 自身一致性。
+
+### 新增
+
+- **会话交接、阶段复盘与大型主题地图参考**（`assets/references/会话交接与阶段复盘.md`，不复制到项目）：规范一次性临时交接摘要（默认输出对话或写入系统临时目录 / git-ignored `.scratch/`，带时间戳、现场核验提醒、只引指针与强制脱敏）、自动化优先的只读阶段复盘（`自动化检查 > 导航 > 工具隔离 > 项目规则`），以及严格可选的跨多 CHG 主题纯索引地图（`docs/plans/active/MAP-*.md`）。
+- **文档防膨胀与快照/滚动纪律**（`08_文档管理与SSOT规范.md` §6、`09_进度与变更日志模板.md` §A、`03` §8、`06` 顶部）：明确区分现状快照型文档（覆写更新、禁止按方案编号追加历史流水）与时序记录型文档（降序置顶、遵守滚动窗口或归档）。
+- **进度滚动窗口与归档规则**（`09` §A）：将 `records/progress.md` 收敛为常量大小控制台（建议 ≤ 300 行 / 30 KB），`## 最近变更索引` 降序保留最近 10–15 条（软上限 20 条）；超出窗口默认直接移出（历史真相源在归档 `CHG`、Git 与 `CHANGELOG`），确需全量时序总表时可选无损归档至 `records/archive/progress-YYYY-QN.md`（或按月）。
+- **常驻规则精简与数据目录隔离**（`01_项目规则模板.md` §5、§7，`03` §11、§12）：新增机械性错误与二次复发问题优先转自动化检查、定期淘汰由工具兜底的旧条款；补充临时探针/验收/调试服务实例禁止与常驻生产实例共享运行态数据目录。
+- **检查脚本防膨胀与死链体检**（`15_文档结构检查脚本.py`）：`TEMPLATE_VERSION` 升至 `1.7.0`；新增 `check_doc_bloat`（进度行数/字节/条目数、常驻规则体量、记忆库单文件体量及是否反超正式文档、架构文档体量提示，全部为 `warning`/`info`）与 `check_broken_links`（检查活跃文档中本地相对 Markdown 死链，跳过代码块、占位符与 `archive/`，提供 `--no-links` 开关）。
+
+### 修复
+
+- **项目规则文件别名兼容**（`15_文档结构检查脚本.py`）：此前脚本硬编码要求存在 `PROJECT_RULES.md`，与 `01` 顶部和 `10` §2 允许用客户端约定名 `CLAUDE.md` / `AGENTS.md` 替代的规定冲突。现改为三选一均合法；同时存在多份时输出 `warning` 提示只维护一份正文。
+
+### 变更
+
+- **反转 `memory-bank/` 默认推荐**（`SKILL.md`、`10`、`12`、`13`、`08` §7、`README.md`、`目录导航.md`、`日常使用速查.md`、`assets/README.md`、`assets/templates/README.md`）：改为**默认不启用**，优先保持正式文档精炼；启用时 `memory-bank/progress.md` 仅服务当前 CHG 步骤并在归档后清空重置，且单文件摘要体量不得超过对应正式文档。
+- **主 Skill 与工作模式**（`SKILL.md`）：版本升至 `1.7.0`；同步 frontmatter `description` 补齐架构深化、简洁精准修改、上下文治理与交接复盘；新增工作模式 13「会话交接、阶段复盘与大型主题地图」；上下文预检、按需参考列表和唯一真相源清单同步更新。
+- **Skill 自身瘦身与对齐**：`README.md` 仅保留当前最新版本摘要（历史版本指向 `CHANGELOG.md`）；`agents/openai.yaml` 的 `default_prompt` 压缩为高信号路由提示；`08` §8 归属表按「正式文档与模板结构 / 流程规则与质量门禁 / 按需参考与可选工作产物」分为 3 张小表；`plugin.json` 与 `marketplace.json` 版本同步至 `1.7.0`。
+
+### 唯一真相源
+
+- 文档防膨胀与现状快照/时序滚动纪律 → `08_文档管理与SSOT规范.md` §6；
+- 进度滚动窗口与归档规则 → `09_进度与变更日志模板.md` §A；
+- 常驻规则自动化优先与旧条款淘汰纪律 → `PROJECT_RULES.md` §7（模板 `01` §7）；
+- 会话交接、阶段复盘与可选主题地图 `MAP-*.md` → `assets/references/会话交接与阶段复盘.md`。
+
+### 模板迁移
+
+旧项目按需迁移，不要求整文件覆盖：
+
+1. `records/progress.md`：将「流程模板版本」更新为 `1.7.0`；「当前状态」改为简短结论与链接；旧 `## 变更记录` 超过 20 条时，仅保留最近 10–15 条（其余移出或无损移至 `records/archive/progress-YYYY-QN.md` 并在底部挂链接）。旧 `### [YYYY-MM-DD]` 格式仍被检查脚本兼容，不强求重写历史格式。
+2. `PROJECT_RULES.md`（或 `CLAUDE.md` / `AGENTS.md`）：按需在 §5 补临时服务实例数据目录隔离、在 §7 补自动化优先与规则淘汰纪律。
+3. `docs/architecture.md`、`docs/acceptance.md`：后续改动按现状快照覆写，不再在文末追加方案流水章节。
+4. 若启用了 `memory-bank/`：评估是否确有必要继续保留；保留时检查各摘要是否短于对应正式文档，并让 `memory-bank/progress.md` 仅保留当前 CHG 步骤。
+5. 可选：更新 `scripts/check_docs.py` 为 `1.7.0` 版，以启用 `CLAUDE.md`/`AGENTS.md` 别名识别、防膨胀软告警与本地死链检查。
+
+### 验证
+
+- `py_compile`：`15_文档结构检查脚本.py`、`scripts/verify_skill_release.py`、`scripts/check_privacy.py` 全部通过；全仓库 Markdown 表格列数一致性检查通过。
+- `15_文档结构检查脚本.py` mock 实测（7 组场景）：
+  - 1.7.0 标准档洁净项目（含可选 `MAP-*.md`）→ `error 0 / warning 0`；
+  - `CLAUDE.md` / `AGENTS.md` 替代 `PROJECT_RULES.md` → 均 `error 0 / warning 0`；多份规则文件并存 → `error 0 / warning 1`；三者均缺失 → `error 1`；
+  - 文档膨胀与死链场景（超长 `progress.md` / 超 20 条索引 / 超长 `CLAUDE.md` / 记忆库超长及反超正式文档 / 超长 `architecture.md` info / 活跃文档死链，同时验证代码块、占位符与 `archive/` 链接不误报）→ `error 0`，7 条告警精确命中，`--no-links` 可关闭死链告警；
+  - 1.6.0 旧格式项目（`## 变更记录` + `### ` 条目）→ `error 0 / warning 0`（仅 info 提示模板版本落后），超过 20 条旧 `### ` 条目时触发软告警。
+- 发布与隐私校验：`scripts/verify_skill_release.py` 0 失败项（frontmatter、版本号、`zcode-package` 副本与 zip 逐字节一致）；`scripts/check_privacy.py`（含新增未跟踪文件与 `--history`）0 敏感项。
+- 未采用项：不拆分为多个顶层 Skill、不强绑定外部 Issue Tracker、不把文档体量告警做成 `error` 硬阻断、不引入重型进度自动归档脚本。
+
 ## 1.6.0 — 2026-12-30
 
 主题：补强架构设计与深化能力，并增加可重复运行的发布/安装一致性校验，降低长期维护与多客户端漂移成本。
